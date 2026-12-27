@@ -13,6 +13,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - (placeholder)
 
 - **Fixed**
+  - (placeholder)
+
+- **Security**
+  - (placeholder)
+
+## [0.1.18] - 2026-12-27
+
+- **Added**
+  - (placeholder)
+
+- **Changed**
+  - (placeholder)
+
+- **Fixed**
   - `defineAiProviderConfig` snapshots optional binding and default maps. Create a new definition to change a binding. Environment values still resolve on each call.
 
 - **Security**
@@ -291,3 +305,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [0.1.15]: https://github.com/Plasius-LTD/ai-config/releases/tag/v0.1.15
 [0.1.16]: https://github.com/Plasius-LTD/ai-config/releases/tag/v0.1.16
 [0.1.17]: https://github.com/Plasius-LTD/ai-config/releases/tag/v0.1.17
+[0.1.18]: https://github.com/Plasius-LTD/ai-config/releases/tag/v0.1.18
