@@ -25,6 +25,19 @@ Break-glass overrides require an enabled flag, reason, and expiry timestamp when
 
 The package-level feature flag identifier is `ai.cost-aware-routing.enabled` because this configuration contract is the first delivery slice for provider configuration and cheapest-good-enough routing.
 
+### Definition lifetime
+
+A validated provider definition owns a snapshot of its optional binding and
+default maps. These maps contain primitive values, so a shallow copy and
+freeze per supplied map is sufficient. Omitted fields stay absent. Caller
+objects remain editable without changing validated routing inputs. To
+change a binding, construct a new definition. Resolve the environment on
+each call so a host can rotate credentials independently of its definition.
+
+The backend host controls adoption through `ai.cost-aware-routing.enabled`.
+No additional capabilities are needed. Provider gates, validation and
+redaction remain in force during fallback and rollback.
+
 ## Consequences
 
 - Provider credentials remain environment/secret-store only.

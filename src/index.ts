@@ -383,7 +383,7 @@ export function defineAiProviderConfig(
     throw new Error(blockingDiagnostic.message);
   }
 
-  return Object.freeze({
+  const snapshot = {
     ...definition,
     capabilities: Object.freeze([...definition.capabilities]),
     dataPolicy: Object.freeze({
@@ -392,7 +392,21 @@ export function defineAiProviderConfig(
         ...definition.dataPolicy.allowedDataClasses,
       ]),
     }),
-  });
+  };
+  if (snapshot.secrets) {
+    snapshot.secrets = Object.freeze({ ...snapshot.secrets });
+  }
+  if (snapshot.settings) {
+    snapshot.settings = Object.freeze({ ...snapshot.settings });
+  }
+  if (snapshot.breakGlass) {
+    snapshot.breakGlass = Object.freeze({ ...snapshot.breakGlass });
+  }
+  if (snapshot.defaults) {
+    snapshot.defaults = Object.freeze({ ...snapshot.defaults });
+  }
+
+  return Object.freeze(snapshot);
 }
 
 export function resolveAiProviderConfig(
