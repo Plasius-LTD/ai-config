@@ -22,6 +22,18 @@ This package is part of the layered `@plasius/ai-*` package family. It owns the 
 
 The package does not read `process.env` directly. Consumers inject an environment-shaped record at the server boundary, which keeps the package testable and prevents accidental client-side secret access.
 
+## Definition snapshots
+
+`defineAiProviderConfig` copies and freezes each supplied `secrets`, `settings`,
+`breakGlass` and `defaults` map. Your original objects remain mutable. If you
+previously edited a map to reconfigure an existing definition, call
+`defineAiProviderConfig` again with the updated input.
+
+A secret binding stores an environment variable name. Each call to
+`resolveAiProviderConfig` reads the environment you pass in, so rotating a
+credential under the same name does not require a new definition. Use
+`serializeAiProviderConfigForAudit` for redacted output.
+
 ## Install
 
 ```bash
@@ -98,7 +110,12 @@ OPENAI_BREAK_GLASS_EXPIRES_AT=2026-06-01T00:00:00.000Z
 
 ## Rollback
 
-This package maps to feature flag `ai.cost-aware-routing.enabled`. To roll back consumers safely, disable the feature flag and set provider-level enabled environment variables to false.
+The backend host evaluates `ai.cost-aware-routing.enabled`. When enabled,
+normal provider selection still requires provider and policy checks. When
+disabled or unavailable, use the host's existing safe fallback. For rollback,
+disable routing, set provider-level enabled environment variables to false
+and restore the last validated consumer version. Snapshot validation and
+secret redaction apply regardless of rollout.
 
 ## Development
 

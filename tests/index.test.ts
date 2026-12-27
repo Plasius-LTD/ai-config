@@ -58,6 +58,71 @@ describe("@plasius/ai-config", () => {
     expect(packageDescriptor.summary.length).toBeGreaterThan(0);
   });
 
+  it.each(["secrets", "settings", "breakGlass", "defaults"] as const)(
+    "freezes a separate snapshot of %s without freezing the input",
+    (key) => {
+      const input = { ...baseDefinition, [key]: { ...baseDefinition[key] } };
+      const definition = defineAiProviderConfig(input);
+
+      expect(definition[key]).toStrictEqual(input[key]);
+      expect(definition[key]).not.toBe(input[key]);
+      expect(Object.isFrozen(definition[key])).toBe(true);
+      expect(Object.isFrozen(input[key])).toBe(false);
+    }
+  );
+
+  it("keeps bindings stable while resolving each new environment", () => {
+    const input = {
+      ...baseDefinition,
+      secrets: { apiKey: "TEST_KEY" },
+      settings: { region: "TEST_REGION" },
+      breakGlass: { enabled: "TEST_OVERRIDE" },
+      defaults: { enabled: false, region: "fallback" },
+    };
+    const definition = defineAiProviderConfig(input);
+    input.secrets.apiKey = "OTHER_KEY";
+    input.settings.region = "OTHER_REGION";
+    input.breakGlass.enabled = "OTHER_OVERRIDE";
+    input.defaults.enabled = true;
+    input.defaults.region = "changed";
+
+    const fallback = resolveAiProviderConfig(definition, {});
+    expect(fallback.enabled).toBe(false);
+    expect(fallback.settings.region).toBe("fallback");
+
+    const config = resolveAiProviderConfig(definition, {
+      TEST_KEY: "synthetic-value",
+      TEST_REGION: "east",
+      OTHER_OVERRIDE: "true",
+    });
+    expect(config.settings.region).toBe("east");
+    expect(config.secrets.apiKey?.present).toBe(true);
+    expect(config.breakGlass.enabled).toBe(false);
+    expect(config.diagnostics).toEqual([]);
+    expect(JSON.stringify(serializeAiProviderConfigForAudit(config))).not.toContain(
+      "synthetic-value"
+    );
+  });
+
+  it("preserves absent, undefined and empty options", () => {
+    const minimal = {
+      providerId: baseDefinition.providerId,
+      providerKind: baseDefinition.providerKind,
+      tier: baseDefinition.tier,
+      capabilities: baseDefinition.capabilities,
+      dataPolicy: baseDefinition.dataPolicy,
+    };
+    expect(defineAiProviderConfig(minimal)).toStrictEqual(minimal);
+    const input = {
+      ...minimal,
+      settings: undefined,
+      breakGlass: {},
+      secrets: {},
+      defaults: { enabled: false, region: "" },
+    };
+    expect(defineAiProviderConfig(input)).toStrictEqual(input);
+  });
+
   it("resolves an enabled provider from an injected environment", () => {
     const definition = defineAiProviderConfig(baseDefinition);
     const config = resolveAiProviderConfig(definition, {

@@ -13,7 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - (placeholder)
 
 - **Fixed**
-  - (placeholder)
+  - `defineAiProviderConfig` snapshots optional binding and default maps. Create a new definition to change a binding. Environment values still resolve on each call.
 
 - **Security**
   - (placeholder)
