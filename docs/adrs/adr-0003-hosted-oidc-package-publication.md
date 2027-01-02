@@ -49,3 +49,14 @@ The external npm trusted publisher is bound exactly to organization
   a reusable write credential.
 - Rollback disables `cd.yml` or the release-integrity flag. Published package
   history, tags, and registry versions are never rewritten or deleted.
+
+## Static packcheck invocation (#65)
+
+The existing `npm pack --dry-run --json --ignore-scripts` validation uses a
+fixed relative cache argument. Do not turn the checkout path into shell
+syntax. The verifier receives a working directory as a process option and
+retains the same archive and private source checks with a nonzero exit code
+on failure. Both real CLI and direct function tests run the actual npm
+dry-run; coverage includes the verifier itself without lowering gates.
+This is a tooling correction only, not a publisher, token, workflow,
+registry, flag or rollout policy change.

@@ -3,11 +3,14 @@ const { execSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 
-function main() {
-  const cacheDir = path.resolve(process.cwd(), ".npm-cache-packcheck");
+function main(cwd = process.cwd()) {
+  // npm resolves this fixed relative cache directory from the current package.
+  // Never interpolate the checkout path into a shell command: a path may
+  // contain quotes and other shell syntax. Keep this literal portable for npm.cmd.
   const output = execSync(
-    `npm pack --dry-run --json --ignore-scripts --cache "${cacheDir}"`,
+    "npm pack --dry-run --json --ignore-scripts --cache .npm-cache-packcheck",
     {
+      cwd,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
     }
@@ -49,7 +52,7 @@ function main() {
     for (const filePath of forbiddenPaths) {
       console.error(`- ${filePath}`);
     }
-    process.exit(1);
+    return 1;
   }
 
   const forbiddenCodeReferencePatterns = [
@@ -80,7 +83,8 @@ function main() {
   const violations = scanCodeReferences(
     codeRoots,
     codeExtensions,
-    forbiddenCodeReferencePatterns
+    forbiddenCodeReferencePatterns,
+    cwd
   );
 
   if (violations.length > 0) {
@@ -90,10 +94,11 @@ function main() {
     for (const violation of violations) {
       console.error(`- ${violation.file}:${violation.line} (${violation.label})`);
     }
-    process.exit(1);
+    return 1;
   }
 
   console.log("Public package check passed.");
+  return 0;
 }
 
 function parseNpmPackJson(rawOutput) {
@@ -108,10 +113,10 @@ function parseNpmPackJson(rawOutput) {
   return JSON.parse(jsonSlice);
 }
 
-function scanCodeReferences(roots, extensions, patterns) {
+function scanCodeReferences(roots, extensions, patterns, cwd) {
   const allFiles = [];
   for (const root of roots) {
-    allFiles.push(...collectFiles(path.resolve(process.cwd(), root), extensions));
+    allFiles.push(...collectFiles(path.resolve(cwd, root), extensions));
   }
 
   const violations = [];
@@ -127,7 +132,7 @@ function scanCodeReferences(roots, extensions, patterns) {
       const beforeMatch = contents.slice(0, matchIndex);
       const line = beforeMatch.split(/\r?\n/u).length;
       violations.push({
-        file: path.relative(process.cwd(), file),
+        file: path.relative(cwd, file),
         line,
         label: pattern.label,
       });
@@ -169,4 +174,7 @@ function collectFiles(root, extensions) {
   return files;
 }
 
-main();
+module.exports = { main };
+if (require.main === module) {
+  process.exitCode = main();
+}

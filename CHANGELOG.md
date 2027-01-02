@@ -13,7 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - (placeholder)
 
 - **Fixed**
-  - (placeholder)
+  - Make the existing package dry-run verifier use a fixed working directory-relative cache argument instead of interpolating checkout paths into shell input. Preserve archive and code checks, including paths containing spaces and quotes (#65).
 
 - **Security**
   - (placeholder)
