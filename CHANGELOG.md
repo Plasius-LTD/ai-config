@@ -13,6 +13,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - (placeholder)
 
 - **Fixed**
+  - (placeholder)
+
+- **Security**
+  - (placeholder)
+
+## [0.2.0] - 2027-01-02
+
+- **Added**
+  - (placeholder)
+
+- **Changed**
+  - (placeholder)
+
+- **Fixed**
   - Make the existing package dry-run verifier use a fixed working directory-relative cache argument instead of interpolating checkout paths into shell input. Preserve archive and code checks, including paths containing spaces and quotes (#65).
 
 - **Security**
@@ -306,3 +320,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [0.1.16]: https://github.com/Plasius-LTD/ai-config/releases/tag/v0.1.16
 [0.1.17]: https://github.com/Plasius-LTD/ai-config/releases/tag/v0.1.17
 [0.1.18]: https://github.com/Plasius-LTD/ai-config/releases/tag/v0.1.18
+[0.2.0]: https://github.com/Plasius-LTD/ai-config/releases/tag/v0.2.0
