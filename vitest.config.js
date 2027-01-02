@@ -7,7 +7,7 @@ export default defineConfig({
     include: ["tests/**/*.test.{ts,tsx}"],
     passWithNoTests: false,
     coverage: {
-      all: false,
+      include: ["src/**", "scripts/verify-public-package.cjs"],
       provider: "v8",
       reporter: ["text", "json", "html", "lcov"],
       reportsDirectory: "./coverage",
@@ -15,7 +15,7 @@ export default defineConfig({
         "tests/**",
         "dist/**",
         "coverage/**",
-        "scripts/**",
+        "scripts/**/!(verify-public-package).cjs",
         "**/*.config.{js,ts}",
         "**/.eslintrc.{js,cjs}",
         "eslint.config.js",
